@@ -18,8 +18,8 @@ function makePath(st){
   // směr udržujeme zhruba dopředu, aby se trať nekřížila
   let h=0; for(const g of segs){ const nh=h+g[0]*g[1]; if(Math.abs(nh)>1.25) g[1]=-g[1]; h+=g[0]*g[1]; }
   const notes=[]; let run=0;
-  for(const [L,c] of segs){ if(c){ const R=1/Math.abs(c),ang=L*Math.abs(c),d=c>0?'pravá':'levá',lv=R<38?(ang>1.3?'vracečka':'ostrá'):R<76?'střední':'rychlá'; notes.push({s:run,d:c>0?1:-1,lv,R,txt:lv==='vracečka'?`${d} vracečka`:`${lv} ${d}`}); }
-    for(let q=0;q<L;q+=2){ k=lerp(k,c,.16); a+=k*2; x+=Math.sin(a)*2; z+=Math.cos(a)*2; P.push({x,z,a,k}); } run+=L; }
+  for(const [L,c] of segs){ if(c){ const R=1/Math.abs(c),ang=L*Math.abs(c),d=c<0?'pravá':'levá',lv=R<38?(ang>1.3?'vracečka':'ostrá'):R<76?'střední':'rychlá'; notes.push({s:run,d:c<0?1:-1,lv,R,txt:lv==='vracečka'?`${d} vracečka`:`${lv} ${d}`}); }
+    for(let q=0;q<L;q+=2){ k=lerp(k,c,.16); a+=k*2; x+=Math.sin(a)*2; z+=Math.cos(a)*2; P.push({x,z,a,k}); } run+=Math.ceil(L/2)*2; }
   return {P,notes};
 }
 function buildWorld(st){
@@ -69,7 +69,7 @@ function buildWorld(st){
   const arrowT=K.canvasTex(128,128,c=>{ c.fillStyle='#e8333a'; c.fillRect(0,0,128,128); c.strokeStyle='#fff'; c.lineWidth=20; c.beginPath(); c.moveTo(42,20); c.lineTo(86,64); c.lineTo(42,108); c.stroke(); }), am=new T.MeshStandardMaterial({map:arrowT,side:T.DoubleSide,emissive:'#fff',emissiveMap:arrowT,emissiveIntensity:st.night?.6:.08}); const am2=am.clone(); am2.map=arrowT.clone(); am2.map.repeat.x=-1; am2.emissiveMap=am2.map; 
   const ag=new T.PlaneGeometry(1.5,1.5); for(let i=30;i<N-20;i+=6){ const p=P[i]; if(Math.abs(p.k)>.012) for(const s of [-1,1]){ const o=s*(W+.75); post.push(p.x+Math.cos(p.a)*o,p.y-.2,p.z-Math.sin(p.a)*o,p.a); } }
   const pplM=K.vmat(), ppl=['#e8333a','#2f6fe8','#ffc531','#25b65c','#ff8a1f','#8a4fe0'].map(c=>K.inst(K.merge([[new T.CapsuleGeometry(.2,.55,3,8),c,{p:[0,1.05,0]}],[new T.CylinderGeometry(.09,.09,.8,6),'#28324c',{p:[-.1,.4,0]}],[new T.CylinderGeometry(.09,.09,.8,6),'#28324c',{p:[.1,.4,0]}],[new T.SphereGeometry(.16,10,8),'#e9b48c',{p:[0,1.65,0]}],[new T.CapsuleGeometry(.06,.5,2,6),c,{p:[.3,1.55,0],r:[0,0,-.5]}],[new T.CapsuleGeometry(.06,.5,2,6),c,{p:[-.3,1.55,0],r:[0,0,.5]}]]),pplM,60,{parent:g}));
-  for(const nt of notes){ const i=Math.min(N-1,Math.floor(nt.s/2)+4), p=P[i]; if(nt.R<76){ const j=Math.min(N-1,i+5),q=P[j],o=-nt.d*(W+2.1); for(let k=0;k<3;k++){ const w=P[Math.min(N-1,j+k*3)],x=w.x+Math.cos(w.a)*o,z=w.z-Math.sin(w.a)*o; const m=new T.Mesh(ag,nt.d>0?am2:am); m.position.set(x,H(x,z)+1.05,z); m.rotation.y=w.a+PI; g.add(m); } }
+  for(const nt of notes){ const i=Math.min(N-1,Math.floor(nt.s/2)+4), p=P[i]; if(nt.R<76){ const j=Math.min(N-1,i+5),q=P[j],o=nt.d*(W+2.1); for(let k=0;k<3;k++){ const w=P[Math.min(N-1,j+k*3)],x=w.x+Math.cos(w.a)*o,z=w.z-Math.sin(w.a)*o; const m=new T.Mesh(ag,nt.d>0?am:am2); m.position.set(x,H(x,z)+1.05,z); m.rotation.y=w.a+PI; g.add(m); } }
     if(r()<.45){ const o=nt.d*(W+4+r()*3); for(let k=0;k<7;k++){ const q=P[Math.min(N-1,i+Math.floor(r()*8))],oo=o+(r()-.5)*2.5,x=q.x+Math.cos(q.a)*oo,z=q.z-Math.sin(q.a)*oo; ppl[Math.floor(r()*6)].push(x,H(x,z),z,q.a-nt.d*PI/2,.9+r()*.2); } } }
   // startovní a cílová brána
   const gate=(i,txt,col)=>{ const p=P[i],G=new T.Group(); G.position.set(p.x,p.y,p.z); G.rotation.y=p.a; const tube=K.mat(col,{roughness:.35}); for(const s of [-1,1]) K.mesh(new T.CylinderGeometry(.5,.62,5.4,18),tube,s*(W+1.6),2.3,0,G); K.mesh(K.rbox((W+1.6)*2+1.2,1.7,1.1,.45,5),tube,0,5.4,0,G); const t=K.canvasTex(1024,128,c=>{ c.fillStyle=col; c.fillRect(0,0,1024,128); c.fillStyle='#fff'; c.font='800 96px "Baloo 2",Arial'; c.textAlign='center'; c.fillText(txt,512,100); }); for(const s of [-1,1]){ const m=new T.Mesh(new T.PlaneGeometry(9.6,1.2),new T.MeshStandardMaterial({map:t,emissive:'#fff',emissiveMap:t,emissiveIntensity:.25})); m.position.set(0,5.4,s*.57); if(s<0) m.rotation.y=PI; G.add(m); } g.add(G); };
@@ -187,7 +187,7 @@ K.loop((dt,t)=>{
   if(mode==='menu'){ const a=t*.22+2.4; C.sp=C.vf=C.vs=0; C.w=0; fx(dt); const q=innerWidth<innerHeight?1.5:1; cam.position.set(C.x+Math.sin(C.a+a)*6.2*q,C.y+1.7,C.z+Math.cos(C.a+a)*6.2*q); cam.position.y=Math.max(cam.position.y,world.H(cam.position.x,cam.position.z)+.6); cam.lookAt(C.x,C.y-.55,C.z); cam.fov=48; cam.updateProjectionMatrix(); engUpd(); return; }
   if(mode==='count'){ cd-=dt; const n=Math.ceil(cd-.6); if(n!==lastC){ lastC=n; $('.r-cd').textContent=n>0?n:'JEĎ!'; K.tone(n>0?440:880,.3,'square',.12); } C.rpm=damp(C.rpm,K.down('ArrowUp','KeyW')?5200+Math.sin(t*30)*400:1200,5,dt); C.gas=K.down('ArrowUp','KeyW'); fx(dt); camera(dt); gauge(); engUpd(); if(cd<=.6){ mode='race'; setTimeout(()=>$('.r-cd').textContent='',700); } return; }
   if(mode==='race'||mode==='done'){
-    const a=K.axis(); let ax=auto?pilot():{steer:a.x,gas:Math.max(0,a.y),brake:Math.max(0,-a.y),hand:K.down('Space')}; if(mode==='done') ax={steer:0,gas:0,brake:C.vf>1?.7:0,hand:0};
+    const a=K.axis(); let ax=auto?pilot():{steer:-a.x,gas:Math.max(0,a.y),brake:Math.max(0,-a.y),hand:K.down('Space')}; if(mode==='done') ax={steer:0,gas:0,brake:C.vf>1?.7:0,hand:0};
     const n=Math.max(1,Math.ceil(dt/.012)); for(let i=0;i<n;i++) drive(dt/n,ax);
     if(mode==='race'){ time+=dt; const k=Math.floor(time*10); if(rec.length<=k) rec.push([+C.x.toFixed(1),+C.y.toFixed(1),+C.z.toFixed(1),+C.a.toFixed(2)]);
       const nt=world.notes[C.note]; if(nt&&C.idx*2>nt.s-Math.max(42,C.sp*2.6)){ if(nt.R<140) K.say(nt.txt); C.note++; }
@@ -198,4 +198,4 @@ K.loop((dt,t)=>{
     fx(dt); camera(dt); gauge(); engUpd(); }
 });
 menu();
-window.__G={auto:v=>{auto=v;},begin:(i,c)=>{ if(i!=null) pickS=i; if(c!=null) pickC=c; begin(); },st:()=>({mode,time,idx:C.idx,end:world.i1,sp:C.sp,off:C.offroad}),cam:v=>camMode=v};
+window.__G={C:()=>C,world:()=>world,auto:v=>{auto=v;},begin:(i,c)=>{ if(i!=null) pickS=i; if(c!=null) pickC=c; begin(); },st:()=>({mode,time,idx:C.idx,end:world.i1,sp:C.sp,off:C.offroad}),cam:v=>camMode=v};

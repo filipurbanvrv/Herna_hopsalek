@@ -89,4 +89,4 @@ K.loop((dt,tm)=>{ if(!o) return;
   const px=me.g.position; const d=camB.d*(bg?1.12:1); cam.position.set(damp(cam.position.x,px.x*.14+(bg?Math.sin(tm*.2)*3:0),3,dt),d*.86,damp(cam.position.z,d*.52+px.z*.12,3,dt)); cam.lookAt(px.x*.1,0,px.z*.08-.35+(K.isTouch?.6:0)); sun.follow(new V()); spark.update(dt); });
 const want2=()=>held.some(k=>K.keys.has(k))||K.stick.on&&Math.hypot(K.stick.x,K.stick.y)>.35||buf!=null;
 menu();
-window.__G={LV,solve,parse,find,go:i=>{bg=false;go(i);},demo:i=>{bg=false;go(i);demo=solve(LV[i]);state='demo';hud();},st:()=>({state,t,cl:cl.length,li,got})};
+window.__G={pos:()=>P,LV,solve,parse,find,go:i=>{bg=false;go(i);},demo:i=>{bg=false;go(i);demo=solve(LV[i]);state='demo';hud();},st:()=>({state,t,cl:cl.length,li,got})};
