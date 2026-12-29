@@ -1,6 +1,6 @@
 # 🐸 Herna Hopsálek
 
-Česká herna pro děti: 83 her na tabletu, mobilu i počítači. Pexeso, počítání, angličtina, logické hry, závody, vlaky, 3D světy a další.
+Česká herna pro děti: 89 her na tabletu, mobilu i počítači. Pexeso, počítání, angličtina, logické hry, závody, vlaky, 3D světy a další.
 
 ## Jak hrát
 
@@ -9,6 +9,17 @@ Celá herna je v jediném souboru `index.html`. Stáhněte ho a otevřete v proh
 - Hvězdičky a rekordy se ukládají jen v daném prohlížeči.
 - Písma a knihovny pro některé 3D a fyzikální hry se načítají z internetu.
 - Podmořská zahrada a Atlantida potřebují prohlížeč s WebGPU.
+
+## Velké 3D hry
+
+Rally šampionát, Hopsálkov, Čtyři království, Ozvěna, Stín katany a Dračí runa mají zdrojové kódy ve složce `src/hry`. Po úpravě je do `index.html` vloží:
+
+```
+npm i --no-save three@0.170.0 esbuild
+node src/build.mjs
+```
+
+Používají knihovnu [three.js](https://github.com/mrdoob/three.js) (licence MIT).
 
 ## Převzaté hry
 
